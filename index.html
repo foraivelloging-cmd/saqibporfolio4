@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saqib Visuals | Premium Creative Portfolio</title>
+    
+    <!-- Tailwind CSS for Layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff007f;
+            --secondary: #8a2be2;
+            --accent: #00ffff;
+            --bg-dark: #050505;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Hide default cursor for custom one */
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .syne {
+            font-family: 'Syne', sans-serif;
+        }
+
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            transition: all 0.5s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(255, 0, 127, 0.4);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .neon-text {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.8), 0 0 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .magical-btn {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .magical-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .magical-btn:hover::before {
+            left: 100%;
+        }
+
+        .magical-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 15px 30px rgba(255, 0, 127, 0.4);
+        }
+
+        .hero-img-container {
+            position: relative;
+            width: 320px;
+            height: 320px;
+        }
+
+        .hero-img-container::after {
+            content: '';
+            position: absolute;
+            inset: -15px;
+            border: 2px dashed var(--primary);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .skill-tag {
+            background: rgba(255,255,255,0.05);
+            padding: 8px 20px;
+            border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .skill-tag:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Marquee styles */
+        .marquee {
+            white-space: nowrap;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 20px 0;
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 30s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        @media (max-width: 768px) {
+            .hero-img-container { width: 240px; height: 240px; }
+            #custom-cursor, .cursor-follower { display: none; }
+            * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    
+    <!-- Custom Cursor -->
+    <div id="custom-cursor"></div>
+    <div class="cursor-follower" id="cursor-follower"></div>
+
+    <nav class="fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center glass-panel px-8 py-3 rounded-full">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl font-black text-gradient syne">SV</span>
+                <span class="hidden md:block font-bold tracking-tighter">SAQIB VISUALS</span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium uppercase tracking-widest">
+                <a href="#home" class="hover:text-pink-500 transition-colors">Home</a>
+                <a href="#about" class="hover:text-pink-500 transition-colors">About</a>
+                <a href="#work" class="hover:text-pink-500 transition-colors">Work</a>
+                <a href="#contact" class="hover:text-pink-500 transition-colors">Contact</a>
+            </div>
+            <a href="https://wa.me/923478936242" class="magical-btn px-6 py-2 rounded-full text-xs font-bold uppercase tracking-tighter">
+                Hire Me
+            </a>
+        </div>
+    </nav>
+
+    <main class="relative z-10">
+        <section id="home" class="min-height-screen pt-32 pb-20 px-6 flex flex-col items-center justify-center text-center">
+            <div class="hero-img-container mb-12 reveal">
+                <img src="https://ik.imagekit.io/shaban/SHABAN-1768573425069_nIPVZQOaT.jpg" 
+                     class="w-full h-full object-cover rounded-full border-4 border-white/10 p-2 grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl shadow-pink-500/20"
+                     alt="Saqib Visuals"
+                     onerror="this.src='https://placehold.co/400x400/24243e/ff4d6d?text=Saqib'">
+            </div>
+
+            <div class="max-w-4xl">
+                <h2 class="text-pink-500 font-bold tracking-[0.3em] uppercase text-sm mb-4 reveal">Creative Content Strategist</h2>
+                <h1 class="text-5xl md:text-8xl font-black syne mb-8 leading-tight reveal">
+                    Elevating <span class="text-gradient">Visual</span> Stories.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed reveal">
+                    I am Muhammad Saqib, a 17-year-old creative architect from Faisalabad, Pakistan. 
+                    I blend AI technology with artistic vision to create unforgettable digital experiences.
+                </p>
+
+                <div class="flex flex-wrap justify-center gap-4 reveal">
+                    <a href="https://wa.me/923478936242" class="magical-btn px-10 py-4 rounded-full font-bold flex items-center gap-3">
+                        <i class="fab fa-whatsapp text-lg"></i> Let's Talk
+                    </a>
+                    <button onclick="window.print()" class="glass-panel px-10 py-4 rounded-full font-bold border border-white/10 hover:bg-white hover:text-black transition-all">
+                        View Resume
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div class="marquee mb-20 overflow-hidden">
+            <div class="marquee-content flex gap-20 py-2">
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Video Editing</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Graphic Design</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">AI Development</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Content Creation</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Web Design</span>
+                <!-- Duplicate for seamless loop -->
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Video Editing</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Graphic Design</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">AI Development</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Content Creation</span>
+                <span class="text-4xl md:text-6xl font-black syne opacity-20 uppercase">Web Design</span>
+            </div>
+        </div>
+
+        <section id="work" class="max-w-7xl mx-auto px-6 py-20">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6 reveal">
+                <div class="max-w-xl">
+                    <h2 class="text-4xl md:text-6xl font-bold syne mb-4">Pro Services</h2>
+                    <p class="text-gray-400">Transforming ideas into digital masterpieces using cutting-edge tools and creative intuition.</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-6xl font-black text-pink-500/20">01 — 04</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 1 -->
+                <div class="glass-panel p-10 flex flex-col items-start gap-6 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-pink-500/10 flex items-center justify-center text-pink-500 text-3xl">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold">Premium Video Editing</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">High-energy cinematic edits for TikTok, Reels, and YouTube that grab attention in seconds.</p>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-panel p-10 flex flex-col items-start gap-6 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-500/10 flex items-center justify-center text-purple-500 text-3xl">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold">AI Workflow Design</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">Implementing AI agents and automation to boost productivity and creative output.</p>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-panel p-10 flex flex-col items-start gap-6 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 text-3xl">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold">UI/UX Design</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">Crafting responsive and modern web interfaces with a focus on luxury aesthetics.</p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="glass-panel p-10 flex flex-col items-start gap-6 reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center text-cyan-500 text-3xl">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold">Digital Growth</h3>
+                    <p class="text-sm text-gray-400 leading-relaxed">Scaling brands through viral content strategies and psychological marketing.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-6 py-20">
+            <div class="glass-panel p-12 md:p-20 grid grid-cols-2 md:grid-cols-4 gap-12 text-center reveal">
+                <div>
+                    <div class="text-5xl md:text-7xl font-black syne text-gradient mb-2 counter" data-target="150">0</div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Projects Completed</p>
+                </div>
+                <div>
+                    <div class="text-5xl md:text-7xl font-black syne text-gradient mb-2 counter" data-target="100">0</div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Happy Clients</p>
+                </div>
+                <div>
+                    <div class="text-5xl md:text-7xl font-black syne text-gradient mb-2 counter" data-target="17">0</div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Age of Hustle</p>
+                </div>
+                <div>
+                    <div class="text-5xl md:text-7xl font-black syne text-gradient mb-2 counter" data-target="5">0</div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Star Ratings</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-20">
+            <div class="reveal">
+                <h2 class="text-4xl md:text-6xl font-bold syne mb-8">The Artist <br><span class="text-pink-500">Behind The Lens</span></h2>
+                <div class="space-y-6 text-gray-400 text-lg leading-relaxed">
+                    <p>Hailing from <span class="text-white font-semibold">Faisalabad, Pakistan</span>, I've spent the last few years mastering the intersection of human creativity and artificial intelligence.</p>
+                    <p>I don't just create content; I build digital assets that live and breathe your brand's philosophy. My objective is to become a global leader in creative technology, proving that age is just a number when it comes to vision.</p>
+                </div>
+                
+                <div class="mt-12">
+                    <h4 class="font-bold mb-6 flex items-center gap-3">
+                        <span class="w-8 h-1px bg-pink-500 inline-block"></span> 
+                        Technical Arsenal
+                    </h4>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="skill-tag">Adobe Premiere Pro</span>
+                        <span class="skill-tag">After Effects</span>
+                        <span class="skill-tag">Photoshop</span>
+                        <span class="skill-tag">AI Agent Dev</span>
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">JavaScript</span>
+                        <span class="skill-tag">Three.js</span>
+                        <span class="skill-tag">Prompt Engineering</span>
+                        <span class="skill-tag">Midjourney</span>
+                        <span class="skill-tag">CapCut Pro</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative reveal">
+                <div class="glass-panel p-4 h-full min-h-[400px] flex items-center justify-center overflow-hidden">
+                    <div class="quote-neon relative p-8">
+                        <i class="fas fa-quote-left text-6xl opacity-10 absolute top-0 left-0"></i>
+                        <p class="text-3xl md:text-4xl font-bold syne italic leading-tight">
+                            "Visuals are the language of the soul. I make sure your soul is heard across the digital noise."
+                        </p>
+                        <div class="mt-8 flex items-center gap-4">
+                            <div class="w-12 h-[2px] bg-pink-500"></div>
+                            <span class="uppercase tracking-widest font-black text-sm">Saqib Visuals</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="max-w-7xl mx-auto px-6 py-20">
+            <div class="glass-panel p-8 md:p-20 overflow-hidden relative reveal">
+                <!-- Background Decoration -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-pink-500/10 blur-[100px]"></div>
+                
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    <div>
+                        <h2 class="text-4xl md:text-7xl font-bold syne mb-8">Ready to <br><span class="text-gradient">Innovate?</span></h2>
+                        <p class="text-gray-400 mb-12">Available for freelance work, creative collaborations, and high-stakes projects.</p>
+                        
+                        <div class="space-y-8">
+                            <div class="flex items-center gap-6">
+                                <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center text-xl text-pink-500">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-widest">Email Me</p>
+                                    <p class="text-xl font-bold">mrsaqib242242@gmail.com</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6">
+                                <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center text-xl text-green-500">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase tracking-widest">Direct Line</p>
+                                    <p class="text-xl font-bold">+92 347 8936242</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-16 flex gap-4">
+                            <a href="https://www.instagram.com/mr_saqib242" class="w-12 h-12 glass-panel flex items-center justify-center rounded-full hover:bg-pink-500 transition-all"><i class="fab fa-instagram"></i></a>
+                            <a href="https://www.tiktok.com/@mr_saqib_242" class="w-12 h-12 glass-panel flex items-center justify-center rounded-full hover:bg-black transition-all"><i class="fab fa-tiktok"></i></a>
+                            <a href="https://web.facebook.com/muhammad.saqib.718278" class="w-12 h-12 glass-panel flex items-center justify-center rounded-full hover:bg-blue-600 transition-all"><i class="fab fa-facebook-f"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-8 md:p-12 border-white/5 bg-white/[0.01]">
+                        <form onsubmit="event.preventDefault(); alert('Message sent to Saqib Visuals!');" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest font-bold text-gray-500">Full Name</label>
+                                    <input type="text" placeholder="John Doe" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs uppercase tracking-widest font-bold text-gray-500">Email Address</label>
+                                    <input type="email" placeholder="john@example.com" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all">
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-xs uppercase tracking-widest font-bold text-gray-500">Your Message</label>
+                                <textarea rows="5" placeholder="How can we work together?" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:border-pink-500 transition-all"></textarea>
+                            </div>
+                            <button type="submit" class="magical-btn w-full py-4 rounded-xl font-bold uppercase tracking-widest">
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-12 border-t border-white/5 text-center relative z-10">
+        <div class="flex items-center justify-center gap-4 mb-6">
+            <span class="text-xl font-black syne">SAQIB VISUALS</span>
+            <span class="w-10 h-[1px] bg-white/10"></span>
+            <span class="text-gray-500 text-sm">EST 2024</span>
+        </div>
+        <p class="text-gray-600 text-xs uppercase tracking-[0.4em]">Made with 🔥 by Muhammad Saqib · Faisalabad</p>
+    </footer>
+
+    <script>
+        // --- 3D PARTICLE BACKGROUND (Three.js) ---
+        const canvas = document.querySelector('#bg-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 2;
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 5;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const material = new THREE.PointsMaterial({
+            size: 0.005,
+            color: '#ff007f',
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, material);
+        scene.add(particlesMesh);
+
+        // Mouse tracking for particles
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Custom cursor movement
+            gsap.to('#custom-cursor', { x: mouseX, y: mouseY, duration: 0.1 });
+            gsap.to('#cursor-follower', { x: mouseX - 10, y: mouseY - 10, duration: 0.3 });
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particlesMesh.rotation.y += 0.001;
+            
+            if (mouseX > 0) {
+                particlesMesh.rotation.x += (mouseY * 0.00005);
+                particlesMesh.rotation.y += (mouseX * 0.00005);
+            }
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- STREAMING_CHUNK:Interactive Animations Logic... ---
+        
+        // Reveal elements on scroll
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        window.addEventListener('scroll', reveal);
+        window.onload = reveal;
+
+        // Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText;
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc);
+                        setTimeout(updateCount, 1);
+                    } else {
+                        counter.innerText = target + (target === 17 ? '' : '+');
+                    }
+                };
+                updateCount();
+            });
+        };
+
+        // Trigger counter when in view
+        let counterStarted = false;
+        window.addEventListener('scroll', () => {
+            const counterSection = document.querySelector('.counter')?.parentElement;
+            if (counterSection) {
+                const rect = counterSection.getBoundingClientRect();
+                if (rect.top < window.innerHeight && !counterStarted) {
+                    animateCounters();
+                    counterStarted = true;
+                }
+            }
+        });
+
+        // Hover effect for cursor
+        document.querySelectorAll('a, button, .glass-panel').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to('#custom-cursor', { scale: 3, opacity: 0.5 });
+                gsap.to('#cursor-follower', { scale: 1.5, borderColor: '#ff007f' });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to('#custom-cursor', { scale: 1, opacity: 1 });
+                gsap.to('#cursor-follower', { scale: 1, borderColor: 'rgba(255, 255, 255, 0.5)' });
+            });
+        });
+    </script>
+</body>
+</html>
